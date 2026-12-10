@@ -1,0 +1,42 @@
+{
+  "et0_fao_evapotranspiration": {
+    "media": 4.322934272300469,
+    "desv": 1.1487198074347194
+  },
+  "shortwave_radiation_sum": {
+    "media": 19.917676056338028,
+    "desv": 4.251984733833207
+  },
+  "temperature_2m_mean": {
+    "media": 24.179107981220657,
+    "desv": 1.8836775586162773
+  },
+  "temperature_2m_max": {
+    "media": 29.286228482003132,
+    "desv": 3.1665354088541005
+  },
+  "temperature_2m_min": {
+    "media": 20.397261345852897,
+    "desv": 1.4917510309267814
+  },
+  "rain_sum": {
+    "media": 4.337245696400626,
+    "desv": 8.60780331210124
+  },
+  "precipitation_hours": {
+    "media": 6.737089201877934,
+    "desv": 5.98927457991433
+  },
+  "relative_humidity_2m_mean": {
+    "media": 75.74804381846636,
+    "desv": 10.200450683127928
+  },
+  "wind_speed_10m_max": {
+    "media": 16.086541471048513,
+    "desv": 4.436471101225018
+  },
+  "vapour_pressure_deficit_max": {
+    "media": 2.0528012519561813,
+    "desv": 1.0854691014496338
+  }
+}
