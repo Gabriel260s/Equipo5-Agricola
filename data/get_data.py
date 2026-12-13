@@ -43,7 +43,7 @@ def dividir_fotos(origen, manifest):
         shutil.rmtree(DATA / "vision" / split, ignore_errors=True)
 
     for carpeta, clase in CLASES.items():
-        fotos = sorted(p for d in origen.rglob(carpeta) if d.is_dir() for p in d.iterdir())
+        fotos = sorted((p for d in origen.rglob(carpeta) if d.is_dir() for p in d.iterdir()), key=lambda p: p.name)
         unicas = []
         for p in fotos:  # una foto repetida podria caer en train y en test
             h = hashlib.md5(p.read_bytes()).hexdigest()

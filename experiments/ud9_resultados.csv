@@ -1,0 +1,3 @@
+modelo,split,RMSE_mm_dia,MAE_mm_dia,parametros,s_por_epoca
+GRU,val,0.852,0.683,40007,1.2
+GRU,test,0.817,0.629,40007,1.2
