@@ -1,0 +1,33 @@
+{
+  "modelo": "UD8 VAE convolucional con denoising",
+  "seed": 42,
+  "clase_inedita": "roya_comun",
+  "clases_conocidas": [
+    "mancha_gris",
+    "sana",
+    "tizon_norteno"
+  ],
+  "epocas": 40,
+  "mejor_epoca": 38,
+  "beta": 1.0,
+  "ruido": 0.05,
+  "latente": 128,
+  "lr": 0.001,
+  "lote": 64,
+  "tam_imagen": 128,
+  "minutos_entrenamiento": 1.09,
+  "perdida_val_min": 336.565,
+  "mse_val_conocidas": 0.0054,
+  "mse_test_conocidas": 0.00524,
+  "mse_test_inedita": 0.01282,
+  "umbral_p95_val": 0.0097,
+  "auroc_ood_test": 0.9626,
+  "deteccion_inedita_en_umbral": 0.8883,
+  "falsas_alarmas_conocidas_en_umbral": 0.0652,
+  "mse_test_por_clase": {
+    "mancha_gris": 0.0072,
+    "sana": 0.00482,
+    "tizon_norteno": 0.00471
+  },
+  "epoca_estable": 28
+}

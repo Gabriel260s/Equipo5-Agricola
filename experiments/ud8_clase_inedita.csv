@@ -1,0 +1,4 @@
+clase_inedita,fotos_test_inedita,mse_test_conocidas,mse_test_inedita,auroc_ood_test,deteccion_en_umbral,falsas_alarmas_en_umbral,nota
+tizon_norteno,147,0.00558,0.00519,0.4915,0.0204,0.0650,se reconstruye igual que las conocidas porque se parece a la mancha gris
+mancha_gris,77,0.00489,0.00720,0.6443,0.2857,0.0639,separa poco
+roya_comun,179,0.00524,0.01282,0.9626,0.8883,0.0652,solo con las 84 fotos de fondo normal el AUROC es 0.957
