@@ -402,4 +402,4 @@ def main(epochs: int = 25, batch_size: int = 32, lr: float = 1e-3, seed: int = 4
 
 
 if __name__ == "__main__":
-    main()
+    main(epochs=25, batch_size=32, lr=1e-3)
