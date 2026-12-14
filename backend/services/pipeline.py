@@ -32,8 +32,11 @@ class RNAPBackendService:
         self.sequences_dir = self.root_dir / "data" / "sequences"
         self.experiments_dir = self.root_dir / "experiments"
 
-        self.cnn_service = CNNService(self.checkpoints_dir / "cnn_ud6.pt")
-        self.transfer_service = TransferService(self.lora_dir)
+        self.cnn_service = CNNService(self.checkpoints_dir / "ud6_cnn.pt")
+        self.transfer_service = TransferService(
+            adapters_dir=self.lora_dir,
+            checkpoints_dir=self.checkpoints_dir,
+        )
         self.vae_service = VAEService(self.checkpoints_dir / "ud8_vae.pt")
         self.sequence_service = SequenceService(
             checkpoints_dir=self.checkpoints_dir,
@@ -164,6 +167,11 @@ class RNAPBackendService:
     def get_experimental_results(self) -> dict[str, Any]:
         """Lee los archivos reales de resultados y figuras en `experiments/`."""
         results: dict[str, Any] = {
+            "ud6_metrics": None,
+            "ud6_history": None,
+            "ud7_metrics": None,
+            "ud7_results": None,
+            "ud7_history": None,
             "ud8_metrics": None,
             "ud8_history": None,
             "ud8_unseen_classes": None,
@@ -171,6 +179,26 @@ class RNAPBackendService:
             "ablation_summary": None,
             "figures": {},
         }
+
+        ud6_json = self.experiments_dir / "outputs_ud6" / "metrics_ud6.json"
+        if ud6_json.exists():
+            results["ud6_metrics"] = json.loads(ud6_json.read_text(encoding="utf-8"))
+
+        ud6_hist = self.experiments_dir / "outputs_ud6" / "history_ud6.csv"
+        if ud6_hist.exists():
+            results["ud6_history"] = pd.read_csv(ud6_hist)
+
+        ud7_json = self.experiments_dir / "ud7_metricas.json"
+        if ud7_json.exists():
+            results["ud7_metrics"] = json.loads(ud7_json.read_text(encoding="utf-8"))
+
+        ud7_csv = self.experiments_dir / "ud7_resultados.csv"
+        if ud7_csv.exists():
+            results["ud7_results"] = pd.read_csv(ud7_csv)
+
+        ud7_hist = self.experiments_dir / "ud7_historial.csv"
+        if ud7_hist.exists():
+            results["ud7_history"] = pd.read_csv(ud7_hist)
 
         ud8_json = self.experiments_dir / "ud8_metricas.json"
         if ud8_json.exists():
@@ -192,9 +220,9 @@ class RNAPBackendService:
         if ablation_csv.exists():
             results["ablation_summary"] = pd.read_csv(ablation_csv)
 
-        figures_dir = self.experiments_dir / "figures"
-        if figures_dir.exists():
-            for fig_path in sorted(figures_dir.glob("*.png")):
-                results["figures"][fig_path.stem] = fig_path
+        for fig_dir in (self.experiments_dir / "figures", self.experiments_dir / "outputs_ud6"):
+            if fig_dir.exists():
+                for fig_path in sorted(fig_dir.glob("*.png")):
+                    results["figures"][fig_path.stem] = fig_path
 
         return results
