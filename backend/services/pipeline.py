@@ -1,0 +1,200 @@
+"""Orquestador central del backend (Capa 2): RNAPBackendService."""
+import json
+from pathlib import Path
+from typing import Any, Optional
+
+import pandas as pd
+from PIL import Image
+
+from backend.schemas.responses import (
+    AnomalyResponse,
+    ClassificationResponse,
+    CompleteAnalysisResponse,
+    ForecastResponse,
+    FusionResponse,
+    ModelStatus,
+)
+from backend.services.cnn_service import CNNService
+from backend.services.sequence_service import SequenceService
+from backend.services.transfer_service import TransferService
+from backend.services.vae_service import VAEService
+
+DEFAULT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class RNAPBackendService:
+    """Coordina los servicios de visión, anomalías OOD y series temporales."""
+
+    def __init__(self, root_dir: Optional[Path] = None):
+        self.root_dir = Path(root_dir) if root_dir else DEFAULT_ROOT
+        self.checkpoints_dir = self.root_dir / "models" / "checkpoints"
+        self.lora_dir = self.root_dir / "models" / "lora_adapters"
+        self.sequences_dir = self.root_dir / "data" / "sequences"
+        self.experiments_dir = self.root_dir / "experiments"
+
+        self.cnn_service = CNNService(self.checkpoints_dir / "cnn_ud6.pt")
+        self.transfer_service = TransferService(self.lora_dir)
+        self.vae_service = VAEService(self.checkpoints_dir / "ud8_vae.pt")
+        self.sequence_service = SequenceService(
+            checkpoints_dir=self.checkpoints_dir,
+            scaler_path=self.sequences_dir / "scaler_train.json",
+        )
+
+    def get_system_status(self) -> dict[str, ModelStatus]:
+        """Devuelve el estado actual de todos los modelos del proyecto."""
+        statuses: dict[str, ModelStatus] = {
+            "cnn_ud6": self.cnn_service.get_status(),
+            "transfer_ud7": self.transfer_service.get_status(),
+            "vae_ud8": self.vae_service.get_status(),
+        }
+        statuses.update(self.sequence_service.get_statuses())
+        statuses["fusion"] = ModelStatus(
+            name="Fusión Tardía (Visión + Clima)",
+            unit="Integración",
+            available=False,
+            status="pending",
+            detail="Pendiente de lógica agronómica documentada y clasificadores UD6/UD7.",
+        )
+        return statuses
+
+    def analyze_leaf(self, image: Image.Image, model_name: str = "auto") -> ClassificationResponse:
+        """Clasifica una hoja de cultivo usando UD6 (CNN) o UD7 (Transfer/LoRA)."""
+        choice = model_name.lower().strip()
+        if choice in ("cnn", "ud6", "cnn_ud6"):
+            return self.cnn_service.predict(image)
+        if choice in ("transfer", "lora", "ud7", "transfer_ud7"):
+            return self.transfer_service.predict(image)
+
+        # Modo automático: prioriza el primer clasificador disponible
+        if self.transfer_service.is_available():
+            return self.transfer_service.predict(image)
+        if self.cnn_service.is_available():
+            return self.cnn_service.predict(image)
+
+        return ClassificationResponse(
+            available=False,
+            model_used="Ninguno disponible (UD6 / UD7 pendientes)",
+            message=(
+                "Los modelos de clasificación foliar (UD6 CNN propia y UD7 Transfer Learning/LoRA) "
+                "aún no están integrados en el repositorio."
+            ),
+            error="No hay clasificadores visuales cargados.",
+        )
+
+    def compare_classifiers(self, image: Image.Image) -> dict[str, ClassificationResponse]:
+        """Ejecuta ambos clasificadores (UD6 y UD7) para comparar resultados."""
+        return {
+            "cnn_ud6": self.cnn_service.predict(image),
+            "transfer_ud7": self.transfer_service.predict(image),
+        }
+
+    def detect_anomaly(self, image: Image.Image) -> AnomalyResponse:
+        """Evalúa si la imagen es anómala o fuera de distribución (UD8)."""
+        return self.vae_service.detect(image)
+
+    def forecast_water_stress(
+        self, weather_data: Any, model_name: str = "gru"
+    ) -> ForecastResponse:
+        """Genera el pronóstico de ET0 a 7 días usando el modelo secuencial indicado (UD9)."""
+        return self.sequence_service.forecast(weather_data, model_name=model_name)
+
+    def fuse_results(
+        self,
+        classification: Optional[ClassificationResponse],
+        anomaly: Optional[AnomalyResponse],
+        forecast: Optional[ForecastResponse],
+    ) -> FusionResponse:
+        """Interfaz preparada para la fusión tardía entre rama visual y rama secuencial.
+
+        No inventa fórmulas agronómicas sin respaldo documentado. Cuando el equipo defina
+        la regla o modelo de fusión tardía, se conectará aquí.
+        """
+        _ = (classification, anomaly, forecast)
+        return FusionResponse(
+            available=False,
+            status="pending",
+            message=(
+                "Fusión tardía preparada para integración: requiere clasificadores UD6/UD7 "
+                "activos y criterio agronómico documentado para combinar diagnóstico foliar y ET0."
+            ),
+        )
+
+    def analyze_complete(
+        self,
+        image: Optional[Image.Image] = None,
+        weather_data: Optional[Any] = None,
+        classifier_model: str = "auto",
+        sequence_model: str = "gru",
+    ) -> CompleteAnalysisResponse:
+        """Orquesta el análisis completo (OOD, clasificación, pronóstico y fusión tardía)."""
+        anomaly_res = self.detect_anomaly(image) if image is not None else None
+        classification_res = (
+            self.analyze_leaf(image, model_name=classifier_model) if image is not None else None
+        )
+        forecast_res = (
+            self.forecast_water_stress(weather_data, model_name=sequence_model)
+            if weather_data is not None
+            else None
+        )
+        fusion_res = self.fuse_results(classification_res, anomaly_res, forecast_res)
+
+        return CompleteAnalysisResponse(
+            classification=classification_res,
+            anomaly=anomaly_res,
+            forecast=forecast_res,
+            fusion=fusion_res,
+        )
+
+    def get_available_sequence_models(self) -> list[str]:
+        return self.sequence_service.available_models()
+
+    def get_weather_columns(self) -> list[str]:
+        return self.sequence_service.required_columns()
+
+    def get_weather_dataset(self, split: str = "test") -> pd.DataFrame:
+        """Carga uno de los splits reales de series meteorológicas (train, val, test)."""
+        allowed = {"train", "val", "test"}
+        if split not in allowed:
+            raise ValueError(f"Split inválido '{split}'. Use uno de: {sorted(allowed)}")
+        csv_path = self.sequences_dir / f"{split}.csv"
+        if not csv_path.exists():
+            raise FileNotFoundError(f"No se encontró el archivo {csv_path}")
+        return pd.read_csv(csv_path)
+
+    def get_experimental_results(self) -> dict[str, Any]:
+        """Lee los archivos reales de resultados y figuras en `experiments/`."""
+        results: dict[str, Any] = {
+            "ud8_metrics": None,
+            "ud8_history": None,
+            "ud8_unseen_classes": None,
+            "ud9_results": None,
+            "ablation_summary": None,
+            "figures": {},
+        }
+
+        ud8_json = self.experiments_dir / "ud8_metricas.json"
+        if ud8_json.exists():
+            results["ud8_metrics"] = json.loads(ud8_json.read_text(encoding="utf-8"))
+
+        ud8_hist = self.experiments_dir / "ud8_historial.csv"
+        if ud8_hist.exists():
+            results["ud8_history"] = pd.read_csv(ud8_hist)
+
+        ud8_unseen = self.experiments_dir / "ud8_clase_inedita.csv"
+        if ud8_unseen.exists():
+            results["ud8_unseen_classes"] = pd.read_csv(ud8_unseen)
+
+        ud9_csv = self.experiments_dir / "ud9_resultados.csv"
+        if ud9_csv.exists():
+            results["ud9_results"] = pd.read_csv(ud9_csv)
+
+        ablation_csv = self.experiments_dir / "ablation_summary.csv"
+        if ablation_csv.exists():
+            results["ablation_summary"] = pd.read_csv(ablation_csv)
+
+        figures_dir = self.experiments_dir / "figures"
+        if figures_dir.exists():
+            for fig_path in sorted(figures_dir.glob("*.png")):
+                results["figures"][fig_path.stem] = fig_path
+
+        return results
