@@ -115,11 +115,63 @@ def render_evaluation(backend: RNAPBackendService) -> None:
 
     # 3. UD6 / UD7
     with tab_cls:
-        st.subheader("UD6 y UD7 — Clasificación foliar (CNN vs Transfer Learning vs LoRA)")
-        st.info(
-            "Pendiente de integración: aún no existen archivos de métricas (como Macro-F1 o curvas de "
-            "entrenamiento) para los clasificadores de UD6 y UD7 en `experiments/`."
-        )
+        st.subheader("UD6 — CNN propia + Grad-CAM (`UD6LightResNet`)")
+        ud6 = results.get("ud6_metrics")
+        if ud6:
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Exactitud en test", f"{ud6['test_acc'] * 100:.2f}%")
+            c2.metric("Mejor exactitud val", f"{ud6['best_val_acc'] * 100:.2f}%")
+            c3.metric("Pérdida en test", f"{ud6['test_loss']:.4f}")
+            c4.metric("Mejor época", str(ud6["best_epoch"]))
+        else:
+            st.info("No se encontró `experiments/outputs_ud6/metrics_ud6.json`.")
+
+        ud6_hist = results.get("ud6_history")
+        if ud6_hist is not None and not ud6_hist.empty:
+            col_l, col_a = st.columns(2)
+            with col_l:
+                fig_u6_loss = go.Figure()
+                fig_u6_loss.add_trace(
+                    go.Scatter(x=ud6_hist["epoch"], y=ud6_hist["train_loss"], mode="lines+markers", name="Train Loss")
+                )
+                fig_u6_loss.add_trace(
+                    go.Scatter(x=ud6_hist["epoch"], y=ud6_hist["val_loss"], mode="lines+markers", name="Val Loss")
+                )
+                fig_u6_loss.update_layout(title="UD6 — Pérdida por época", xaxis_title="Época", yaxis_title="Loss", height=300)
+                st.plotly_chart(fig_u6_loss, use_container_width=True)
+            with col_a:
+                fig_u6_acc = go.Figure()
+                fig_u6_acc.add_trace(
+                    go.Scatter(x=ud6_hist["epoch"], y=ud6_hist["train_acc"], mode="lines+markers", name="Train Acc")
+                )
+                fig_u6_acc.add_trace(
+                    go.Scatter(x=ud6_hist["epoch"], y=ud6_hist["val_acc"], mode="lines+markers", name="Val Acc")
+                )
+                fig_u6_acc.update_layout(title="UD6 — Exactitud por época", xaxis_title="Época", yaxis_title="Accuracy", height=300)
+                st.plotly_chart(fig_u6_acc, use_container_width=True)
+
+        ud6_figs = [k for k in ("matriz_confusion_test", "curvas_entrenamiento", "gradcam_roya_fondo_negro") if k in figures]
+        if ud6_figs:
+            cols_u6 = st.columns(len(ud6_figs))
+            for col, key in zip(cols_u6, ud6_figs):
+                col.image(str(figures[key]), caption=key, use_container_width=True)
+
+        st.divider()
+        st.subheader("UD7 — Transfer Learning y PEFT/LoRA (ViT)")
+        ud7_df = results.get("ud7_results")
+        if ud7_df is not None and not ud7_df.empty:
+            st.dataframe(ud7_df, use_container_width=True, hide_index=True)
+        else:
+            st.info(
+                "Las tablas de métricas cuantitativas de UD7 (`ud7_resultados.csv` / `ud7_metricas.json`, "
+                "incluyendo Macro-F1 y comparación LoRA) aún no se han subido a `experiments/`."
+            )
+
+        ud7_figs = [k for k in sorted(figures.keys()) if k.startswith("ud7_")]
+        if ud7_figs:
+            cols_u7 = st.columns(min(len(ud7_figs), 3))
+            for idx, key in enumerate(ud7_figs):
+                cols_u7[idx % len(cols_u7)].image(str(figures[key]), caption=key, use_container_width=True)
 
     # 4. Ablación y t-SNE / UMAP
     with tab_ablation:
