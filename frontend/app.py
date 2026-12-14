@@ -49,15 +49,11 @@ def main() -> None:
         st.caption("Equipo 5 — Redes Neuronales y Aprendizaje Profundo")
         st.divider()
 
-        selected_page = st.radio(
+        st.radio(
             "Navegación",
             options=PAGES,
-            index=PAGES.index(st.session_state["nav_page"]),
-            key="sidebar_nav_radio",
+            key="nav_page",
         )
-        if selected_page != st.session_state["nav_page"]:
-            st.session_state["nav_page"] = selected_page
-            st.rerun()
 
         st.divider()
         st.markdown("**Resumen del backend**")

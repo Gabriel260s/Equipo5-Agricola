@@ -5,6 +5,10 @@ from backend.services.pipeline import RNAPBackendService
 from frontend.components.ui_helpers import render_status_badge
 
 
+def _navigate_to(page: str) -> None:
+    st.session_state["nav_page"] = page
+
+
 def render_home(backend: RNAPBackendService) -> None:
     st.title("AgroVision — Vigilancia Agrícola y Pronóstico Hídrico")
     st.markdown(
@@ -27,9 +31,13 @@ def render_home(backend: RNAPBackendService) -> None:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Ir a Diagnóstico foliar", use_container_width=True, key="go_leaf"):
-            st.session_state["nav_page"] = "Diagnóstico foliar"
-            st.rerun()
+        st.button(
+            "Ir a Diagnóstico foliar",
+            use_container_width=True,
+            key="go_leaf",
+            on_click=_navigate_to,
+            args=("Diagnóstico foliar",),
+        )
 
         st.markdown(
             """
@@ -41,9 +49,13 @@ def render_home(backend: RNAPBackendService) -> None:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Ir a Pronóstico hídrico", use_container_width=True, key="go_water"):
-            st.session_state["nav_page"] = "Pronóstico hídrico"
-            st.rerun()
+        st.button(
+            "Ir a Pronóstico hídrico",
+            use_container_width=True,
+            key="go_water",
+            on_click=_navigate_to,
+            args=("Pronóstico hídrico",),
+        )
 
     with col2:
         st.markdown(
@@ -56,9 +68,13 @@ def render_home(backend: RNAPBackendService) -> None:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Ir a Detección de anomalías", use_container_width=True, key="go_ood"):
-            st.session_state["nav_page"] = "Detección de anomalías"
-            st.rerun()
+        st.button(
+            "Ir a Detección de anomalías",
+            use_container_width=True,
+            key="go_ood",
+            on_click=_navigate_to,
+            args=("Detección de anomalías",),
+        )
 
         st.markdown(
             """
@@ -70,9 +86,13 @@ def render_home(backend: RNAPBackendService) -> None:
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Ir a Resultados y evaluación", use_container_width=True, key="go_eval"):
-            st.session_state["nav_page"] = "Resultados y evaluación"
-            st.rerun()
+        st.button(
+            "Ir a Resultados y evaluación",
+            use_container_width=True,
+            key="go_eval",
+            on_click=_navigate_to,
+            args=("Resultados y evaluación",),
+        )
 
     st.divider()
     st.markdown("### Estado de los modelos del sistema")
