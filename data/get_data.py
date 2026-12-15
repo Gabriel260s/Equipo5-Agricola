@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import random
+import re
 import shutil
 import urllib.request
 from pathlib import Path
@@ -36,6 +37,11 @@ def fila(ruta, modalidad, split, fuente, licencia, objetivo):
             "licencia": licencia, "ground_truth": objetivo}
 
 
+def hoja(p):  # nombre de la hoja sin el codigo inicial ni "copy"
+    nombre = p.name.split("___")[-1]
+    return re.sub(r"( copy( \d+)?)+(?=\.\w+$)", "", nombre, flags=re.I).lower()
+
+
 def dividir_fotos(origen, manifest):
     rng = random.Random(SEED)
     vistas = set()
@@ -51,14 +57,20 @@ def dividir_fotos(origen, manifest):
                 vistas.add(h)
                 unicas.append(p)
 
-        rng.shuffle(unicas)
-        n_train, n_val = round(len(unicas) * 0.70), round(len(unicas) * 0.15)
-        for i, p in enumerate(unicas):
+        grupos = {}
+        for p in unicas:
+            grupos.setdefault(hoja(p), []).append(p)
+
+        claves = sorted(grupos)
+        rng.shuffle(claves)
+        n_train, n_val = round(len(claves) * 0.70), round(len(claves) * 0.15)
+        for i, k in enumerate(claves):
             split = "train" if i < n_train else "val" if i < n_train + n_val else "test"
-            destino = DATA / "vision" / split / clase / p.name
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(p, destino)
-            manifest.append(fila(destino, "imagen", split, FUENTE_FOTOS, LICENCIA_FOTOS, clase))
+            for p in grupos[k]:  # todas las fotos de la misma hoja van al mismo grupo
+                destino = DATA / "vision" / split / clase / p.name
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, destino)
+                manifest.append(fila(destino, "imagen", split, FUENTE_FOTOS, LICENCIA_FOTOS, clase))
 
 
 def dividir_clima(manifest):
