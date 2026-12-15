@@ -5,6 +5,7 @@ from typing import Optional
 import torch
 from PIL import Image
 
+from backend.models.gradcam_vit import gradcam_vit, superponer
 from backend.models.lora import ClasificadorHoja, preparar_imagen
 from backend.schemas.responses import ClassificationResponse, ModelStatus
 from backend.services.diagnostico_lora import ClasificadorLoRA
@@ -149,15 +150,13 @@ class TransferService:
                     predicted_class=res["clase"],
                     confidence=res["confianza"],
                     probabilities=res["probabilidades"],
-                    gradcam=None,
+                    gradcam=res["gradcam"],
                     message=f"Clasificación completada con {self.active_variant} ({res['clase']}).",
                 )
 
             assert self.vit_model is not None
-            x = preparar_imagen(image).unsqueeze(0).to(self.dispositivo)
-            with torch.no_grad():
-                probabilidades = torch.softmax(self.vit_model(x), dim=1)[0].cpu()
-            indice = int(probabilidades.argmax())
+            x = preparar_imagen(image)
+            cam, indice, probabilidades = gradcam_vit(self.vit_model, x)
             pred_class = self.classes[indice]
             return ClassificationResponse(
                 available=True,
@@ -165,7 +164,7 @@ class TransferService:
                 predicted_class=pred_class,
                 confidence=float(probabilidades[indice]),
                 probabilities={c: float(p) for c, p in zip(self.classes, probabilidades)},
-                gradcam=None,
+                gradcam=superponer(x, cam),
                 message=f"Clasificación completada con {self.active_variant} ({pred_class}).",
             )
         except Exception as exc:

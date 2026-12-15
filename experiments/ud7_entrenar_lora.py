@@ -4,6 +4,8 @@
   gradual  se descongela el backbone por etapas, de los bloques de arriba hacia abajo
   lora     backbone congelado + adaptadores LoRA en la atencion (PEFT)
 
+Por cada modo guarda tambien experiments/figures/ud7_gradcam_<modo>.png (Grad-CAM del ViT en prueba).
+
 Uso:  python experiments/ud7_entrenar_lora.py
       python experiments/ud7_entrenar_lora.py --modos lora --rango 4
 """
@@ -32,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from backend.models.lora import (BACKBONE, CLASES, OBJETIVOS_LORA, TAM, ClasificadorHoja, aplicar_lora,  # noqa: E402
                                  contar_parametros, pesos_entrenables, preparar_imagen)
+from backend.models.gradcam_vit import gradcam_vit, superponer  # noqa: E402
 
 SEED = 42
 MODOS = ["cabeza", "gradual", "lora"]
@@ -296,6 +299,29 @@ def graficar_confusion(matriz, modo, ruta):
     plt.close(fig)
 
 
+def graficar_gradcam(modelo, x_test, y_test, modo, ruta, por_clase=2):
+    """Por cada clase, las primeras fotos de prueba: original y Grad-CAM de la clase predicha."""
+    indices = [i for c in range(len(CLASES)) for i in (y_test == c).nonzero().flatten()[:por_clase].tolist()]
+    fig, ejes = plt.subplots(len(indices), 2, figsize=(7, 3.2 * len(indices)))
+    ejes = np.atleast_2d(ejes)
+    for fila, i in enumerate(indices):
+        cam, pred, prob = gradcam_vit(modelo, x_test[i])
+        real = NOMBRES[CLASES[int(y_test[i])]]
+        ejes[fila, 0].imshow(x_test[i].permute(1, 2, 0).numpy())
+        ejes[fila, 0].set_title(f"Real: {real}", fontsize=10)
+        ejes[fila, 1].imshow(superponer(x_test[i], cam))
+        color = ACENTO if pred == int(y_test[i]) else "#b3261e"
+        ejes[fila, 1].set_title(f"Grad-CAM, pred: {NOMBRES[CLASES[pred]]} ({prob[pred]:.2f})", fontsize=10, color=color)
+        for eje in ejes[fila]:
+            eje.axis("off")
+    alto = fig.get_figheight()
+    fig.suptitle(f"Grad-CAM en prueba ({NOMBRES_MODO[modo]})", x=0.02, y=1 - 0.15 / alto, ha="left", va="top",
+                 fontsize=13)
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.6 / alto))  # deja sitio al titulo general
+    fig.savefig(ruta, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------- principal
 
 def main():
@@ -311,6 +337,7 @@ def main():
     parser.add_argument("--alpha", type=float, default=16)
     parser.add_argument("--dropout-lora", type=float, default=0.1)
     parser.add_argument("--limite", type=int, help="fotos por clase y split, solo para probar rapido")
+    parser.add_argument("--sin-gradcam", action="store_true", help="no generar las figuras de Grad-CAM")
     parser.add_argument("--sin-preentrenar", action="store_true", help="solo para probar el codigo sin internet")
     args = parser.parse_args()
 
@@ -353,6 +380,8 @@ def main():
                                         "matriz_confusion_test": matriz.tolist(),
                                         **({"capas_con_lora": len(r["capas_lora"])} if "capas_lora" in r else {})}
         graficar_confusion(matriz, modo, FIGURAS / f"ud7_matriz_confusion_{modo}.png")
+        if not args.sin_gradcam:
+            graficar_gradcam(r["modelo"], x_test, y_test, modo, FIGURAS / f"ud7_gradcam_{modo}.png")
         print(f"-> {modo}: F1 val {fila['f1_val']} | F1 test {fila['f1_test']} | "
               f"{fila['entrenables']:,} de {fila['total']:,} parametros ({fila['porcentaje_entrenable']} %) | {ruta}")
         del r
