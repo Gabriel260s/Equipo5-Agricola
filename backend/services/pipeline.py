@@ -20,6 +20,7 @@ from backend.services.transfer_service import TransferService
 from backend.services.vae_service import VAEService
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
+ET0_ALTA = 5.1  # percentil 75 de la ET0 diaria en train, en mm/día
 
 
 class RNAPBackendService:
@@ -54,9 +55,9 @@ class RNAPBackendService:
         statuses["fusion"] = ModelStatus(
             name="Fusión Tardía (Visión + Clima)",
             unit="Integración",
-            available=False,
-            status="pending",
-            detail="Pendiente de lógica agronómica documentada y clasificadores UD6/UD7.",
+            available=True,
+            status="ready",
+            detail=f"Regla: hoja enferma y ET0 promedio mayor que {ET0_ALTA} mm/día.",
         )
         return statuses
 
@@ -107,20 +108,26 @@ class RNAPBackendService:
         anomaly: Optional[AnomalyResponse],
         forecast: Optional[ForecastResponse],
     ) -> FusionResponse:
-        """Interfaz preparada para la fusión tardía entre rama visual y rama secuencial.
-
-        No inventa fórmulas agronómicas sin respaldo documentado. Cuando el equipo defina
-        la regla o modelo de fusión tardía, se conectará aquí.
-        """
-        _ = (classification, anomaly, forecast)
-        return FusionResponse(
-            available=False,
-            status="pending",
-            message=(
-                "Fusión tardía preparada para integración: requiere clasificadores UD6/UD7 "
-                "activos y criterio agronómico documentado para combinar diagnóstico foliar y ET0."
-            ),
-        )
+        """Fusión tardía: combina el diagnóstico de la hoja con el pronóstico de ET0."""
+        rara = bool(anomaly and anomaly.available and anomaly.is_anomaly)  # el VAE no la reconoce
+        hay_hoja = bool(classification and classification.available)
+        hay_clima = bool(forecast and forecast.available and forecast.predictions)
+        if not (rara or hay_hoja or hay_clima):
+            return FusionResponse(message="Faltan el diagnóstico de la hoja y el pronóstico del clima.")
+        enferma = rara or (hay_hoja and classification.predicted_class != "sana")
+        et0 = sum(forecast.predictions) / len(forecast.predictions) if hay_clima else None
+        seca = et0 is not None and et0 > ET0_ALTA
+        nivel = "alto" if enferma and seca else "medio" if enferma or seca else "bajo"
+        acciones = []
+        if rara:
+            acciones.append("revisar la hoja con un agrónomo porque no se parece a las conocidas")
+        elif enferma:
+            acciones.append("tratar la " + classification.predicted_class.replace("_", " "))
+        if seca:
+            acciones.append("reforzar el riego")
+        texto = " y ".join(acciones) if acciones else "seguir vigilando el cultivo"
+        return FusionResponse(available=True, status="ready", risk_level=nivel, message=f"Riesgo {nivel}: {texto}.",
+                              details={"enferma": enferma, "et0_promedio": et0, "umbral_et0": ET0_ALTA})
 
     def analyze_complete(
         self,

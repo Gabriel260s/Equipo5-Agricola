@@ -1,0 +1,5 @@
+modelo,parametros,epocas,mejor_epoca,s_por_epoca,RMSE_val,MAE_val,RMSE_test,MAE_test
+RNN,13639,20,10,0.26,0.874,0.698,0.858,0.658
+LSTM,53191,16,6,0.18,0.863,0.693,0.84,0.629
+GRU,40007,18,8,0.6,0.852,0.683,0.817,0.629
+Ingenuo (repite el último día),0,0,0,0.0,1.0,0.781,1.024,0.785
