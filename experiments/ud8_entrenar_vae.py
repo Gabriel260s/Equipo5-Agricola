@@ -139,6 +139,53 @@ def graficar_errores(err_conocidas, err_inedita, umbral, auroc, inedita, ruta):
     plt.close(fig)
 
 
+def entrenar(modelo, optimizador, programador, x_train, x_val, epocas, lote, beta, ruido, latente, checkpoint,
+             dispositivo, verbose=True):
+    generador = torch.Generator().manual_seed(SEED)
+    historial, mejor, inicio = [], float("inf"), time.time()
+
+    for epoca in range(1, epocas + 1):
+        modelo.train()
+        suma = suma_recon = suma_kl = 0.0
+        orden = torch.randperm(len(x_train), generator=generador)
+        for i in range(0, len(orden), lote):
+            limpio = x_train[orden[i:i + lote]].to(dispositivo).float() / 255.0
+            voltear = torch.rand(len(limpio), device=dispositivo) < 0.5
+            limpio = torch.where(voltear[:, None, None, None], limpio.flip(3), limpio)
+            # denoising: entra la hoja con ruido y se pide la hoja limpia
+            ruidoso = (limpio + ruido * torch.randn_like(limpio)).clamp(0, 1) if ruido > 0 else limpio
+
+            reconstruccion, mu, logvar = modelo(ruidoso)
+            perdida, recon, kl = perdida_vae(reconstruccion, limpio, mu, logvar, beta)
+            optimizador.zero_grad()
+            perdida.backward()
+            optimizador.step()
+            suma += perdida.item() * len(limpio)
+            suma_recon += recon.item() * len(limpio)
+            suma_kl += kl.item() * len(limpio)
+        programador.step()
+
+        modelo.eval()
+        with torch.no_grad():
+            suma_val = 0.0
+            for i in range(0, len(x_val), 128):
+                x = x_val[i:i + 128].to(dispositivo).float() / 255.0
+                reconstruccion, mu, logvar = modelo(x)
+                suma_val += perdida_vae(reconstruccion, x, mu, logvar, beta)[0].item() * len(x)
+
+        fila = {"epoca": epoca, "perdida_train": suma / len(x_train), "recon_train": suma_recon / len(x_train),
+                "kl_train": suma_kl / len(x_train), "perdida_val": suma_val / len(x_val)}
+        historial.append(fila)
+        if fila["perdida_val"] < mejor:
+            mejor = fila["perdida_val"]
+            torch.save({"modelo": modelo.state_dict(), "latente": latente, "epoca": epoca}, checkpoint)
+        if verbose:
+            print(f"Epoch: {epoca:3d} | Loss: {fila['perdida_train']:.2f} | Recon: {fila['recon_train']:.2f} | "
+                  f"KL: {fila['kl_train']:.2f} | Val: {fila['perdida_val']:.2f}")
+
+    return historial, mejor, (time.time() - inicio) / 60
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--inedita", default="roya_comun", choices=CLASES)
@@ -168,49 +215,9 @@ def main():
     programador = torch.optim.lr_scheduler.CosineAnnealingLR(optimizador, T_max=args.epocas)
     print(f"Parametros: {sum(p.numel() for p in modelo.parameters()):,}")
 
-    generador = torch.Generator().manual_seed(SEED)
-    historial, mejor, inicio = [], float("inf"), time.time()
     args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
-
-    for epoca in range(1, args.epocas + 1):
-        modelo.train()
-        suma = suma_recon = suma_kl = 0.0
-        orden = torch.randperm(len(x_train), generator=generador)
-        for i in range(0, len(orden), args.lote):
-            limpio = x_train[orden[i:i + args.lote]].to(dispositivo).float() / 255.0
-            voltear = torch.rand(len(limpio), device=dispositivo) < 0.5
-            limpio = torch.where(voltear[:, None, None, None], limpio.flip(3), limpio)
-            # denoising: entra la hoja con ruido y se pide la hoja limpia
-            ruidoso = (limpio + args.ruido * torch.randn_like(limpio)).clamp(0, 1) if args.ruido > 0 else limpio
-
-            reconstruccion, mu, logvar = modelo(ruidoso)
-            perdida, recon, kl = perdida_vae(reconstruccion, limpio, mu, logvar, args.beta)
-            optimizador.zero_grad()
-            perdida.backward()
-            optimizador.step()
-            suma += perdida.item() * len(limpio)
-            suma_recon += recon.item() * len(limpio)
-            suma_kl += kl.item() * len(limpio)
-        programador.step()
-
-        modelo.eval()
-        with torch.no_grad():
-            suma_val = 0.0
-            for i in range(0, len(x_val), 128):
-                x = x_val[i:i + 128].to(dispositivo).float() / 255.0
-                reconstruccion, mu, logvar = modelo(x)
-                suma_val += perdida_vae(reconstruccion, x, mu, logvar, args.beta)[0].item() * len(x)
-
-        fila = {"epoca": epoca, "perdida_train": suma / len(x_train), "recon_train": suma_recon / len(x_train),
-                "kl_train": suma_kl / len(x_train), "perdida_val": suma_val / len(x_val)}
-        historial.append(fila)
-        if fila["perdida_val"] < mejor:
-            mejor = fila["perdida_val"]
-            torch.save({"modelo": modelo.state_dict(), "latente": args.latente, "epoca": epoca}, args.checkpoint)
-        print(f"Epoch: {epoca:3d} | Loss: {fila['perdida_train']:.2f} | Recon: {fila['recon_train']:.2f} | "
-              f"KL: {fila['kl_train']:.2f} | Val: {fila['perdida_val']:.2f}")
-
-    minutos = (time.time() - inicio) / 60
+    historial, mejor, minutos = entrenar(modelo, optimizador, programador, x_train, x_val, args.epocas, args.lote,
+                                         args.beta, args.ruido, args.latente, args.checkpoint, dispositivo)
 
     guardado = torch.load(args.checkpoint, map_location=dispositivo, weights_only=True)
     modelo.load_state_dict(guardado["modelo"])
