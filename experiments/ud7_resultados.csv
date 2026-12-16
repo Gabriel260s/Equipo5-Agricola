@@ -1,0 +1,4 @@
+modo,entrenables,total,porcentaje_entrenable,mejor_epoca,f1_val,acc_val,f1_test,acc_test,seg_por_epoca
+cabeza,1156,5525188,0.021,5,0.9544,0.9694,0.9339,0.9515,4.07
+gradual,5525188,5525188,100.0,11,0.9868,0.991,0.9836,0.9879,4.01
+lora,111748,5635780,1.983,6,0.9792,0.9856,0.9814,0.9861,4.19

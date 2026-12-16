@@ -1,9 +1,9 @@
 {
-  "checkpoint": "C:\\Users\\nahim\\OneDrive\\Escritorio\\Q4_2026\\Inteligentes\\Equipo5_ProyectoFinal\\Equipo5-Agricola\\models\\checkpoints\\ud6_cnn.pt",
-  "best_epoch": 7,
-  "best_val_acc": 0.970588,
-  "test_loss": 0.138564,
-  "test_acc": 0.944637,
+  "checkpoint": "C:\\Users\\Gabriel\\Desktop\\unitec\\sistemas inteligentes\\agricola\\Equipo5-Agricola\\models\\checkpoints\\ud6_cnn.pt",
+  "best_epoch": 21,
+  "best_val_acc": 0.989209,
+  "test_loss": 0.03686,
+  "test_acc": 0.986135,
   "classes": [
     "mancha_gris",
     "roya_comun",
@@ -12,28 +12,28 @@
   ],
   "confusion_matrix": [
     [
-      61,
+      75,
       0,
       0,
-      16
+      3
     ],
     [
       0,
-      178,
+      179,
       0,
-      1
-    ],
-    [
-      0,
-      0,
-      175,
       0
     ],
     [
-      13,
+      0,
+      0,
+      173,
+      0
+    ],
+    [
+      4,
+      0,
       1,
-      1,
-      132
+      142
     ]
   ]
 }
