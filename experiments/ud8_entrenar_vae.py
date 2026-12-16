@@ -125,8 +125,8 @@ def graficar_errores(err_conocidas, err_inedita, umbral, auroc, inedita, ruta):
     alto = ax.get_ylim()[1]
     ax.text(np.percentile(err_conocidas, 10), alto * 0.75, "clases conocidas ", color=GRIS, ha="right",
             fontweight="bold")
-    ax.text(np.median(err_inedita), alto * 0.6, f"{NOMBRES[inedita]} (inédita)", color=ACENTO,
-            ha="center", fontweight="bold")
+    ax.text(max(np.median(err_inedita), umbral * 1.03), alto * 0.6, f"{NOMBRES[inedita]} (inédita)",
+            color=ACENTO, ha="left", fontweight="bold")
     if auroc >= 0.7:
         titulo = f"Las hojas inéditas se reconstruyen peor que las conocidas (AUROC {auroc:.2f})"
     else:
