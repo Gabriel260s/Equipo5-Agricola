@@ -1,0 +1,17 @@
+unidad,modelo,entrenables,pct_entrenable,seg_por_epoca,metrica,val,test
+UD6,CNN propia,2758948,100.0,,F1 macro,,0.9813
+UD7,ViT solo cabeza,1156,0.021,4.07,F1 macro,0.9544,0.9339
+UD7,ViT ajuste completo gradual,5525188,100.0,4.01,F1 macro,0.9868,0.9836
+UD7,ViT + LoRA,111748,1.983,4.19,F1 macro,0.9792,0.9814
+UD8,VAE base,5057347,100.0,1.73,AUROC roya inedita,,0.9529
+UD8,VAE beta 0.1,5057347,100.0,1.84,AUROC roya inedita,,0.9527
+UD8,VAE beta 4,5057347,100.0,1.65,AUROC roya inedita,,0.9602
+UD8,VAE sin ruido,5057347,100.0,1.68,AUROC roya inedita,,0.9551
+UD8,VAE ruido 0.15,5057347,100.0,1.68,AUROC roya inedita,,0.9476
+UD8,VAE latente 32,3877507,100.0,1.71,AUROC roya inedita,,0.9678
+UD8,VAE latente 256,6630467,100.0,1.78,AUROC roya inedita,,0.9525
+UD8,VAE solo el centro,5057347,100.0,1.84,AUROC roya inedita,,0.5212
+UD9,RNN,13639,100.0,0.26,RMSE ET0 mm/dia,0.874,0.858
+UD9,LSTM,53191,100.0,0.18,RMSE ET0 mm/dia,0.863,0.84
+UD9,GRU,40007,100.0,0.6,RMSE ET0 mm/dia,0.852,0.817
+UD9,Ingenuo (repite el último día),0,0.0,,RMSE ET0 mm/dia,1.0,1.024
