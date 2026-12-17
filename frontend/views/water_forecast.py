@@ -60,21 +60,24 @@ def render_water_forecast(backend: RNAPBackendService) -> None:
         with c_split:
             split = st.selectbox(
                 "Partición de datos",
-                options=["test", "val", "train"],
-                format_func=lambda s: {"test": "Test (2024)", "val": "Validación (2023-2024)", "train": "Entrenamiento (2020-2023)"}[s],
+                options=["test", "val", "train", "clima_2026"],
+                format_func=lambda s: {"test": "Test (2024)", "val": "Validación (2023-2024)", "train": "Entrenamiento (2020-2023)",
+                                       "clima_2026": "Reciente (nov-dic 2026)"}[s],
                 key="weather_split",
             )
         try:
             full_df = backend.get_weather_dataset(split)
             if len(full_df) >= 30:
-                with c_end:
-                    end_idx = st.slider(
-                        "Último día de la ventana de 30 días",
-                        min_value=30,
-                        max_value=len(full_df),
-                        value=len(full_df),
-                        key="weather_window_end",
-                    )
+                end_idx = 30  # con justo 30 días no hay ventana que elegir
+                if len(full_df) > 30:
+                    with c_end:
+                        end_idx = st.slider(
+                            "Último día de la ventana de 30 días",
+                            min_value=30,
+                            max_value=len(full_df),
+                            value=len(full_df),
+                            key="weather_window_end",
+                        )
                 weather_window_df = full_df.iloc[end_idx - 30 : end_idx].copy()
                 if "fecha" in weather_window_df.columns:
                     st.caption(

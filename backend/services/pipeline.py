@@ -163,7 +163,7 @@ class RNAPBackendService:
 
     def get_weather_dataset(self, split: str = "test") -> pd.DataFrame:
         """Carga uno de los splits reales de series meteorológicas (train, val, test)."""
-        allowed = {"train", "val", "test"}
+        allowed = {"train", "val", "test", "clima_2026"}
         if split not in allowed:
             raise ValueError(f"Split inválido '{split}'. Use uno de: {sorted(allowed)}")
         csv_path = self.sequences_dir / f"{split}.csv"
