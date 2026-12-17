@@ -300,6 +300,38 @@ def save_gradcam_roya_grid(
     plt.close(fig)
 
 
+# Calculo de F1-Score
+def compute_classification_metrics(cm: np.ndarray, class_names: List[str]) -> dict:
+    
+    tp = np.diag(cm).astype(np.float64)
+    fp = cm.sum(axis=0).astype(np.float64) - tp
+    fn = cm.sum(axis=1).astype(np.float64) - tp
+    support = cm.sum(axis=1).astype(np.float64)
+
+    precision = np.divide(tp, tp + fp, out=np.zeros_like(tp), where=(tp + fp) > 0)
+    recall = np.divide(tp, tp + fn, out=np.zeros_like(tp), where=(tp + fn) > 0)
+    denom = precision + recall
+    f1 = np.divide(2 * precision * recall, denom, out=np.zeros_like(denom), where=denom > 0)
+
+    per_class = {}
+    for idx, name in enumerate(class_names):
+        per_class[name] = {
+            "precision": round(float(precision[idx]), 6),
+            "recall": round(float(recall[idx]), 6),
+            "f1_score": round(float(f1[idx]), 6),
+            "support": int(support[idx]),
+        }
+
+    total_support = max(float(support.sum()), 1.0)
+    macro_f1 = float(f1.mean()) if len(f1) > 0 else 0.0
+    weighted_f1 = float((f1 * support).sum() / total_support)
+
+    return {
+        "per_class": per_class,
+        "macro_f1": round(macro_f1, 6),
+        "weighted_f1": round(weighted_f1, 6),
+    }
+
 def main(epochs: int = 25, batch_size: int = 32, lr: float = 1e-3, seed: int = 42) -> None:
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -377,6 +409,7 @@ def main(epochs: int = 25, batch_size: int = 32, lr: float = 1e-3, seed: int = 4
     cm, test_acc = compute_and_plot_confusion_matrix(
         model, test_loader, test_ds.classes, device, outputs_dir / "matriz_confusion_test.png"
     )
+    cls_metrics = compute_classification_metrics(cm, test_ds.classes)
     plot_curves(history, outputs_dir / "curvas_entrenamiento.png")
     save_gradcam_roya_grid(model, test_ds, eval_tf, device, outputs_dir / "gradcam_roya_fondo_negro.png")
 
@@ -386,11 +419,14 @@ def main(epochs: int = 25, batch_size: int = 32, lr: float = 1e-3, seed: int = 4
         writer.writerows(history)
 
     summary = {
-        "checkpoint": str(checkpoint_path),
+       "checkpoint": str(checkpoint_path),
         "best_epoch": best_epoch,
         "best_val_acc": round(best_val_acc, 6),
         "test_loss": round(test_loss, 6),
         "test_acc": round(test_acc, 6),
+        "macro_f1": cls_metrics["macro_f1"],
+        "weighted_f1": cls_metrics["weighted_f1"],
+        "per_class_metrics": cls_metrics["per_class"],
         "classes": test_ds.classes,
         "confusion_matrix": cm.tolist(),
     }
@@ -401,5 +437,7 @@ def main(epochs: int = 25, batch_size: int = 32, lr: float = 1e-3, seed: int = 4
     print(f"Resultados y gráficos guardados en: {outputs_dir}")
 
 
+
 if __name__ == "__main__":
-    main(epochs=25, batch_size=32, lr=1e-3)
+    main(epochs=20, batch_size=32, lr=1e-3)
+   

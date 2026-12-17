@@ -1,9 +1,37 @@
 {
   "checkpoint": "C:\\Users\\nahim\\OneDrive\\Escritorio\\Q4_2026\\Inteligentes\\Equipo5_ProyectoFinal\\Equipo5-Agricola\\models\\checkpoints\\ud6_cnn.pt",
-  "best_epoch": 7,
-  "best_val_acc": 0.970588,
-  "test_loss": 0.138564,
-  "test_acc": 0.944637,
+  "best_epoch": 16,
+  "best_val_acc": 0.984429,
+  "test_loss": 0.107279,
+  "test_acc": 0.955017,
+  "macro_f1": 0.937065,
+  "weighted_f1": 0.955123,
+  "per_class_metrics": {
+    "mancha_gris": {
+      "precision": 0.825,
+      "recall": 0.857143,
+      "f1_score": 0.840764,
+      "support": 77
+    },
+    "roya_comun": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 179
+    },
+    "sana": {
+      "precision": 0.994318,
+      "recall": 1.0,
+      "f1_score": 0.997151,
+      "support": 175
+    },
+    "tizon_norteno": {
+      "precision": 0.923077,
+      "recall": 0.897959,
+      "f1_score": 0.910345,
+      "support": 147
+    }
+  },
   "classes": [
     "mancha_gris",
     "roya_comun",
@@ -12,16 +40,16 @@
   ],
   "confusion_matrix": [
     [
-      61,
+      66,
       0,
       0,
-      16
+      11
     ],
     [
       0,
-      178,
+      179,
       0,
-      1
+      0
     ],
     [
       0,
@@ -30,8 +58,8 @@
       0
     ],
     [
-      13,
-      1,
+      14,
+      0,
       1,
       132
     ]
