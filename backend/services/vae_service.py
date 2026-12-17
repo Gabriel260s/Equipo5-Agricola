@@ -8,14 +8,21 @@ from PIL import Image
 from backend.models.vae import preparar_imagen
 from backend.schemas.responses import AnomalyResponse, ModelStatus
 from backend.services.ood import DetectorOOD
+from backend.services.ood_caracteristicas import DetectorCaracteristicas
 
 
 class VAEService:
     """Envuelve DetectorOOD con validación de entradas, caché de modelo y manejo de errores."""
 
-    def __init__(self, checkpoint_path: Path):
+    def __init__(self, checkpoint_path: Path, caracteristicas_path: Optional[Path] = None):
         self.checkpoint_path = Path(checkpoint_path)
         self.detector: Optional[DetectorOOD] = None
+        self.caracteristicas: Optional[DetectorCaracteristicas] = None  # decide la alerta cuando existe
+        if caracteristicas_path and Path(caracteristicas_path).exists():
+            try:
+                self.caracteristicas = DetectorCaracteristicas(caracteristicas_path)
+            except Exception:
+                self.caracteristicas = None
         self.load_error: Optional[str] = None
         self._load_model()
 
@@ -41,7 +48,8 @@ class VAEService:
                 unit="UD8",
                 available=True,
                 status="ready",
-                detail=f"Listo. Clases conocidas: {clases}. Umbral p95: {self.detector.umbral:.5f}.",
+                detail=f"Listo. Clases conocidas: {clases}. Umbral p95: {self.detector.umbral:.5f}."
+                + (" Alerta por VAE sobre características de la CNN propia." if self.caracteristicas else ""),
                 checkpoint_path=str(self.checkpoint_path),
             )
         return ModelStatus(
@@ -75,27 +83,30 @@ class VAEService:
             recon_np = np.clip(resultado["reconstruccion"], 0.0, 1.0)
             error_map = ((recon_np - original_np) ** 2).mean(axis=2)
 
-            es_inedita = bool(resultado["es_inedita"])
-            score = float(resultado["error_reconstruccion"])
-            umbral = float(resultado["umbral"])
+            if self.caracteristicas is not None:  # la alerta la decide el VAE sobre las caracteristicas de la CNN
+                alerta = self.caracteristicas.evaluar(image)
+                es_inedita, score, umbral = bool(alerta["es_inedita"]), alerta["error"], alerta["umbral"]
+                clases = alerta["clases_conocidas"]
+            else:
+                es_inedita = bool(resultado["es_inedita"])
+                score = float(resultado["error_reconstruccion"])
+                umbral = float(resultado["umbral"])
+                clases = resultado["clases_conocidas"]
 
             if es_inedita:
                 msg = (
-                    f"Alerta OOD: la imagen presenta un error de reconstrucción ({score:.5f}) "
-                    f"superior al umbral ({umbral:.5f}). No se parece a las clases conocidas."
+                    f"Alerta OOD: el puntaje de anomalía ({score:.3f}) supera el umbral ({umbral:.3f}). "
+                    "No se parece a las clases conocidas."
                 )
             else:
-                msg = (
-                    f"Imagen dentro de distribución: error de reconstrucción ({score:.5f}) "
-                    f"por debajo del umbral ({umbral:.5f})."
-                )
+                msg = f"Imagen dentro de distribución: puntaje ({score:.3f}) por debajo del umbral ({umbral:.3f})."
 
             return AnomalyResponse(
                 available=True,
                 is_anomaly=es_inedita,
                 anomaly_score=score,
                 threshold=umbral,
-                known_classes=list(resultado["clases_conocidas"]),
+                known_classes=list(clases),
                 reconstruction=recon_np,
                 error_map=error_map,
                 original_resized=original_np,

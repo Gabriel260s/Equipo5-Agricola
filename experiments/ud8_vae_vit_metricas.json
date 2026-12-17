@@ -1,0 +1,52 @@
+{
+  "auroc": [
+    0.8822,
+    0.007
+  ],
+  "deteccion": [
+    0.4045,
+    0.0109
+  ],
+  "falsas_alarmas": [
+    0.0719,
+    0.0054
+  ],
+  "modelo": "UD8 VAE sobre caracteristicas del ViT",
+  "latente": 32,
+  "epocas": 300,
+  "ruido": 0.1,
+  "beta": 0.001,
+  "semillas": 5,
+  "por_semilla": [
+    {
+      "semilla": 42,
+      "auroc": 0.8863030234973752,
+      "deteccion": 0.4022346368715084,
+      "falsas_alarmas": 0.07035175879396985
+    },
+    {
+      "semilla": 43,
+      "auroc": 0.8846607338367818,
+      "deteccion": 0.3854748603351955,
+      "falsas_alarmas": 0.06532663316582915
+    },
+    {
+      "semilla": 44,
+      "auroc": 0.868869487100306,
+      "deteccion": 0.41899441340782123,
+      "falsas_alarmas": 0.08040201005025126
+    },
+    {
+      "semilla": 45,
+      "auroc": 0.882513124280621,
+      "deteccion": 0.40782122905027934,
+      "falsas_alarmas": 0.07537688442211055
+    },
+    {
+      "semilla": 46,
+      "auroc": 0.8888857696302742,
+      "deteccion": 0.40782122905027934,
+      "falsas_alarmas": 0.0678391959798995
+    }
+  ]
+}

@@ -38,7 +38,7 @@ class RNAPBackendService:
             adapters_dir=self.lora_dir,
             checkpoints_dir=self.checkpoints_dir,
         )
-        self.vae_service = VAEService(self.checkpoints_dir / "ud8_vae.pt")
+        self.vae_service = VAEService(self.checkpoints_dir / "ud8_vae.pt", self.checkpoints_dir / "ud8_vae_cnn.pt")
         self.sequence_service = SequenceService(
             checkpoints_dir=self.checkpoints_dir,
             scaler_path=self.sequences_dir / "scaler_train.json",

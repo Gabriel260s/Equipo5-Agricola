@@ -31,10 +31,12 @@ for r in pd.read_csv(EXP / "ud7_resultados.csv").itertuples():
     filas.append(["UD7", nombres[r.modo], r.entrenables, r.porcentaje_entrenable, r.seg_por_epoca,
                   "F1 macro", r.f1_val, r.f1_test])
 
-epocas_ud8 = json.loads((EXP / "ud8_metricas.json").read_text(encoding="utf-8"))["epocas"]
-for r in pd.read_csv(EXP / "ud8_ablacion.csv").itertuples():
-    filas.append(["UD8", f"VAE {r.variante}", r.parametros, 100.0, round(r.minutos * 60 / epocas_ud8, 2),
-                  "AUROC roya inedita", None, r.auroc_ood])
+m8 = json.loads((EXP / "ud8_metricas.json").read_text(encoding="utf-8"))
+filas.append(["UD8", "VAE de pixeles", 5057347, 100.0, None, "AUROC roya inedita", None, m8["auroc_ood_test"]])
+for nombre, archivo in (("VAE sobre caracteristicas de la CNN propia", "ud8_vae_cnn_metricas.json"),
+                        ("VAE sobre caracteristicas del ViT", "ud8_vae_vit_metricas.json")):
+    m = json.loads((EXP / archivo).read_text(encoding="utf-8"))
+    filas.append(["UD8", nombre, None, None, None, "AUROC roya inedita", None, round(m["auroc"][0], 4)])
 
 for r in pd.read_csv(EXP / "ud9_comparacion.csv").itertuples():
     filas.append(["UD9", r.modelo, r.parametros, 100.0 if r.parametros else 0.0, r.s_por_epoca or None,

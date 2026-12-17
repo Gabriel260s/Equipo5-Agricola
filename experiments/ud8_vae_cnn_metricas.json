@@ -1,0 +1,48 @@
+{
+  "auroc": [
+    0.858,
+    0.0135
+  ],
+  "deteccion": [
+    0.3989,
+    0.0273
+  ],
+  "falsas_alarmas": [
+    0.0628,
+    0.0087
+  ],
+  "modelo": "UD8 VAE sobre caracteristicas de la CNN propia",
+  "semillas": 5,
+  "por_semilla": [
+    {
+      "semilla": 42,
+      "auroc": 0.8392661632183263,
+      "deteccion": 0.39106145251396646,
+      "falsas_alarmas": 0.07537688442211055
+    },
+    {
+      "semilla": 43,
+      "auroc": 0.8471266949271498,
+      "deteccion": 0.37988826815642457,
+      "falsas_alarmas": 0.06030150753768844
+    },
+    {
+      "semilla": 44,
+      "auroc": 0.8776564386176693,
+      "deteccion": 0.3687150837988827,
+      "falsas_alarmas": 0.05527638190954774
+    },
+    {
+      "semilla": 45,
+      "auroc": 0.8634934448780214,
+      "deteccion": 0.44692737430167595,
+      "falsas_alarmas": 0.07035175879396985
+    },
+    {
+      "semilla": 46,
+      "auroc": 0.8623424384492295,
+      "deteccion": 0.40782122905027934,
+      "falsas_alarmas": 0.052763819095477386
+    }
+  ]
+}

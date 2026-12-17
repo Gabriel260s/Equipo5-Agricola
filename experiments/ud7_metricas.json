@@ -30,74 +30,29 @@
       "entrenables": 1156,
       "total": 5525188,
       "porcentaje_entrenable": 0.021,
-      "mejor_epoca": 5,
-      "f1_val": 0.9544,
-      "acc_val": 0.9694,
-      "f1_test": 0.9339,
+      "mejor_epoca": 8,
+      "f1_val": 0.9414,
+      "acc_val": 0.955,
+      "f1_test": 0.9317,
       "acc_test": 0.9515,
-      "seg_por_epoca": 4.07,
+      "seg_por_epoca": 3.22,
       "checkpoint": "models/checkpoints/ud7_cabeza.pt",
       "f1_test_por_clase": {
-        "mancha_gris": 0.8387,
-        "roya_comun": 1.0,
-        "sana": 0.9884,
-        "tizon_norteno": 0.9085
+        "mancha_gris": 0.8205,
+        "roya_comun": 0.9916,
+        "sana": 1.0,
+        "tizon_norteno": 0.9147
       },
       "matriz_confusion_test": [
         [
-          65,
+          64,
+          2,
           0,
-          0,
-          13
-        ],
-        [
-          0,
-          179,
-          0,
-          0
+          12
         ],
         [
           1,
-          0,
-          171,
-          1
-        ],
-        [
-          11,
-          0,
-          2,
-          134
-        ]
-      ]
-    },
-    "gradual": {
-      "modo": "gradual",
-      "entrenables": 5525188,
-      "total": 5525188,
-      "porcentaje_entrenable": 100.0,
-      "mejor_epoca": 11,
-      "f1_val": 0.9868,
-      "acc_val": 0.991,
-      "f1_test": 0.9836,
-      "acc_test": 0.9879,
-      "seg_por_epoca": 4.01,
-      "checkpoint": "models/checkpoints/ud7_gradual.pt",
-      "f1_test_por_clase": {
-        "mancha_gris": 0.961,
-        "roya_comun": 1.0,
-        "sana": 0.9971,
-        "tizon_norteno": 0.9763
-      },
-      "matriz_confusion_test": [
-        [
-          74,
-          0,
-          0,
-          4
-        ],
-        [
-          0,
-          179,
+          178,
           0,
           0
         ],
@@ -108,10 +63,55 @@
           0
         ],
         [
-          2,
+          13,
+          0,
+          0,
+          134
+        ]
+      ]
+    },
+    "gradual": {
+      "modo": "gradual",
+      "entrenables": 5525188,
+      "total": 5525188,
+      "porcentaje_entrenable": 100.0,
+      "mejor_epoca": 10,
+      "f1_val": 0.9809,
+      "acc_val": 0.9856,
+      "f1_test": 0.9774,
+      "acc_test": 0.9827,
+      "seg_por_epoca": 3.21,
+      "checkpoint": "models/checkpoints/ud7_gradual.pt",
+      "f1_test_por_clase": {
+        "mancha_gris": 0.9494,
+        "roya_comun": 0.9972,
+        "sana": 0.9971,
+        "tizon_norteno": 0.9658
+      },
+      "matriz_confusion_test": [
+        [
+          75,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          178,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          173,
+          0
+        ],
+        [
+          5,
           0,
           1,
-          144
+          141
         ]
       ]
     },
@@ -120,18 +120,18 @@
       "entrenables": 111748,
       "total": 5635780,
       "porcentaje_entrenable": 1.983,
-      "mejor_epoca": 6,
-      "f1_val": 0.9792,
-      "acc_val": 0.9856,
-      "f1_test": 0.9814,
-      "acc_test": 0.9861,
-      "seg_por_epoca": 4.19,
+      "mejor_epoca": 10,
+      "f1_val": 0.9906,
+      "acc_val": 0.9928,
+      "f1_test": 0.9862,
+      "acc_test": 0.9896,
+      "seg_por_epoca": 4.45,
       "checkpoint": "models/lora_adapters/ud7_lora.pt",
       "f1_test_por_clase": {
-        "mancha_gris": 0.956,
+        "mancha_gris": 0.9682,
         "roya_comun": 1.0,
         "sana": 0.9971,
-        "tizon_norteno": 0.9724
+        "tizon_norteno": 0.9795
       },
       "matriz_confusion_test": [
         [
@@ -153,10 +153,10 @@
           0
         ],
         [
-          5,
+          3,
           0,
           1,
-          141
+          143
         ]
       ],
       "capas_con_lora": 24

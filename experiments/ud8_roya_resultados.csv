@@ -1,0 +1,28 @@
+bloque,variante,inedita,auroc,deteccion_p95,falsas_alarmas,auroc_natural,media_conocidas,media_inedita,umbral_p95
+1_puntuacion,MSE foto completa,roya_comun,0.4969,0.0279,0.0427,0.9274,0.00537,0.00506,0.01171
+1_puntuacion,Hoja p95,roya_comun,0.3778,0.0,0.0578,0.7627,0.03172,0.02425,0.0638
+1_puntuacion,Hoja p99,roya_comun,0.3491,0.0112,0.0503,0.824,0.06174,0.04844,0.12634
+1_puntuacion,Parche max 16x16,roya_comun,0.3706,0.0335,0.0553,0.9019,0.03249,0.02666,0.07145
+1_puntuacion,Parche max 32x32,roya_comun,0.3905,0.0168,0.0578,0.859,0.01843,0.01481,0.04122
+2_latente_vae,Latente Mahalanobis,roya_comun,0.4504,0.0726,0.0302,0.9666,125.99532,118.24535,274.05066
+2_latente_vae,Latente kNN (k=5),roya_comun,0.4439,0.0615,0.0352,0.9565,10.02576,9.76756,14.93664
+3_variantes_vae,latente 32 (MSE),roya_comun,0.4857,0.0279,0.0427,0.9359,0.00626,0.00586,0.014
+3_variantes_vae,latente 32 (Parche 16x16),roya_comun,0.351,0.0335,0.0653,0.8971,0.0379,0.03057,0.07715
+3_variantes_vae,latente 64 (MSE),roya_comun,0.5102,0.0335,0.0377,0.9424,0.00648,0.00631,0.01425
+3_variantes_vae,latente 64 (Parche 16x16),roya_comun,0.3508,0.0223,0.0302,0.9117,0.04099,0.03275,0.09475
+3_variantes_vae,beta 0.1 (MSE),roya_comun,0.5381,0.0279,0.0377,0.9193,0.00403,0.00394,0.00953
+3_variantes_vae,beta 0.1 (Parche 16x16),roya_comun,0.4564,0.0223,0.0477,0.9077,0.02236,0.02029,0.05724
+3_variantes_vae,beta 4.0 (MSE),roya_comun,0.4794,0.0279,0.0402,0.9406,0.0068,0.00641,0.0148
+3_variantes_vae,beta 4.0 (Parche 16x16),roya_comun,0.3413,0.0279,0.0628,0.9066,0.04161,0.03344,0.08422
+3_variantes_vae,perceptual ResNet18 (MSE),roya_comun,0.5177,0.0279,0.0427,0.9296,0.00503,0.00483,0.011
+3_variantes_vae,perceptual ResNet18 (Parche 16x16),roya_comun,0.4065,0.0279,0.0653,0.8909,0.02992,0.02534,0.06577
+3_variantes_vae,resolucion 256 (MSE),roya_comun,0.5702,0.0056,0.0452,0.8929,0.00685,0.00695,0.01553
+3_variantes_vae,resolucion 256 (Parche 16x16),roya_comun,0.4551,0.0503,0.0553,0.9373,0.05742,0.0546,0.1252
+4_vit_ud7,ViT Mahalanobis,roya_comun,0.8828,0.3687,0.0452,0.9403,212.55938,381.71333,395.42233
+4_vit_ud7,ViT kNN (k=5),roya_comun,0.8777,0.3464,0.0503,0.8497,11.40803,14.32144,14.8665
+4_vit_ud7,ViT Mahalanobis,tizon_norteno,0.609,0.1293,0.0419,,214.86829,261.69766,400.73939
+rotacion_vae,VAE base (MSE),tizon_norteno,0.5767,0.0068,0.0419,,0.00607,0.00581,0.01368
+rotacion_vae,VAE base (Parche 16x16),tizon_norteno,0.5011,0.0068,0.0698,,0.03831,0.03397,0.08251
+4_vit_ud7,ViT Mahalanobis,mancha_gris,0.7144,0.2308,0.0441,,206.93673,281.02764,370.31745
+rotacion_vae,VAE base (MSE),mancha_gris,0.725,0.2692,0.0361,,0.00648,0.011,0.01288
+rotacion_vae,VAE base (Parche 16x16),mancha_gris,0.5689,0.1538,0.0621,,0.04316,0.05278,0.09054
