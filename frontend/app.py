@@ -64,6 +64,15 @@ def main() -> None:
             icon = "🟢" if s.available else ("🔴" if s.status == "error" else "🟡")
             st.caption(f"{icon} {s.unit}: {s.name}")
 
+        st.divider()
+        st.warning(
+            "**Aviso ético.** AgroVision apoya al agrónomo, no lo reemplaza. "
+            "Se entrenó con fotos de laboratorio y no se ha validado en campo. "
+            "La alerta de anomalía solo sugiere revisar la hoja. "
+            "La ET0 es de referencia para un solo punto del Valle de Comayagua.",
+            icon="⚠️",
+        )
+
     page = st.session_state["nav_page"]
     if page == "Inicio":
         render_home(backend)
