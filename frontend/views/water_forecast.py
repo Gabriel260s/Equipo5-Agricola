@@ -71,18 +71,34 @@ def render_water_forecast(backend: RNAPBackendService) -> None:
                 end_idx = 30  # con justo 30 días no hay ventana que elegir
                 if len(full_df) > 30:
                     with c_end:
-                        end_idx = st.slider(
-                            "Último día de la ventana de 30 días",
-                            min_value=30,
-                            max_value=len(full_df),
-                            value=len(full_df),
-                            key="weather_window_end",
-                        )
+                        if "fecha" in full_df.columns:
+                            # el primer día a pronosticar es el que sigue a la ventana de 30 días
+                            fechas = pd.to_datetime(full_df["fecha"])
+                            dias = list(fechas.iloc[30:]) + [fechas.iloc[-1] + pd.Timedelta(days=1)]
+                            inicio = st.select_slider(
+                                "Primer día de los 7 a pronosticar",
+                                options=dias,
+                                value=dias[-1],
+                                format_func=lambda d: d.strftime("%d/%m/%Y"),
+                                key="weather_forecast_start",
+                            )
+                            end_idx = 30 + dias.index(inicio)
+                        else:
+                            end_idx = st.slider(
+                                "Último día de la ventana de 30 días",
+                                min_value=30,
+                                max_value=len(full_df),
+                                value=len(full_df),
+                                key="weather_window_end",
+                            )
                 weather_window_df = full_df.iloc[end_idx - 30 : end_idx].copy()
                 if "fecha" in weather_window_df.columns:
+                    ultimo = pd.to_datetime(weather_window_df["fecha"].iloc[-1])
                     st.caption(
-                        f"Ventana seleccionada: **{weather_window_df['fecha'].iloc[0]}** "
-                        f"al **{weather_window_df['fecha'].iloc[-1]}** (30 días reales)."
+                        f"Se pronostican del **{(ultimo + pd.Timedelta(days=1)).strftime('%d/%m/%Y')}** "
+                        f"al **{(ultimo + pd.Timedelta(days=7)).strftime('%d/%m/%Y')}** con los 30 días reales del "
+                        f"**{pd.to_datetime(weather_window_df['fecha'].iloc[0]).strftime('%d/%m/%Y')}** "
+                        f"al **{ultimo.strftime('%d/%m/%Y')}**."
                     )
             else:
                 st.error("El conjunto seleccionado tiene menos de 30 días.")
