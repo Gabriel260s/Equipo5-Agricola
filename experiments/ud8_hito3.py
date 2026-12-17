@@ -102,17 +102,22 @@ def graficar_ablacion(filas, ruta):
         ax.scatter(f["auroc_ood"], yi, color=GRIS, s=60, zorder=3)
         ax.scatter(f["auroc_solo_hoja"], yi, color=ACENTO, s=60, zorder=3)
     arriba = filas[0]
-    ax.text(arriba["auroc_ood"], y[0] + 0.45, "foto completa", color=GRIS, ha="center", fontweight="bold")
-    ax.text(arriba["auroc_solo_hoja"], y[0] + 0.45, "solo la hoja", color=ACENTO, ha="center", fontweight="bold")
+    izquierda, derecha = sorted([(arriba["auroc_solo_hoja"], "solo la hoja", ACENTO), (arriba["auroc_ood"], "foto completa", GRIS)])
+    ax.text(izquierda[0] - 0.01, y[0] + 0.45, izquierda[1], color=izquierda[2], ha="right", fontweight="bold")
+    ax.text(derecha[0] + 0.01, y[0] + 0.45, derecha[1], color=derecha[2], ha="left", fontweight="bold")
     ax.axvline(0.5, color=GRIS, ls=":", lw=1.2)
     ax.text(0.505, y[-1] - 0.45, "azar", color=GRIS, fontsize=10)
     ax.set_yticks(y, [f["variante"] for f in filas])
-    ax.set_xlim(0.3, 1.0)
+    ax.set_xlim(min(0.3, np.floor(min(f["auroc_solo_hoja"] for f in filas) * 20) / 20 - 0.05), 1.0)
     ax.set_ylim(y[-1] - 0.8, y[0] + 0.9)
     completas = [f for f in filas if not f["recorte_centro"]]
     centro = next(f for f in filas if f["recorte_centro"])
-    ax.set_title(f"Con la foto completa todas pasan de {np.floor(min(f['auroc_ood'] for f in completas) * 100) / 100:.2f}, y solo con el "
-                 f"centro de la hoja el AUROC cae a {centro['auroc_ood']:.2f}")
+    if min(f["auroc_ood"] for f in completas) >= 0.7:
+        ax.set_title(f"Con la foto completa todas pasan de {np.floor(min(f['auroc_ood'] for f in completas) * 100) / 100:.2f}, "
+                     f"y solo con el centro de la hoja el AUROC cae a {centro['auroc_ood']:.2f}")
+    else:
+        ax.set_title(f"Sin el fondo negro ninguna variante pasa de {max(f['auroc_ood'] for f in filas):.2f}, "
+                     "el VAE no distingue la roya de las hojas conocidas")
     ax.set_xlabel("AUROC de la roya común contra las clases conocidas, en prueba")
     fig.tight_layout()
     fig.savefig(ruta, dpi=200, bbox_inches="tight")

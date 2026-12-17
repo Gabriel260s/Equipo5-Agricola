@@ -1,4 +1,4 @@
 clase_inedita,fotos_test_inedita,mse_test_conocidas,mse_test_inedita,auroc_ood_test,deteccion_en_umbral,falsas_alarmas_en_umbral,nota
-tizon_norteno,147,0.00565,0.00507,0.4714,0.0068,0.0372,se reconstruye igual que las conocidas porque se parece a la mancha gris
-mancha_gris,78,0.00528,0.00827,0.6935,0.3205,0.0421,separa poco
-roya_comun,179,0.00537,0.01284,0.9529,0.6480,0.0427,solo con las 156 fotos sin borde negro el AUROC es 0.951
+tizon_norteno,147,0.00525,0.00505,0.5291,0.0068,0.0349,se reconstruye igual que las conocidas porque se parece a la mancha gris
+mancha_gris,78,0.00568,0.00756,0.6585,0.2051,0.0381,es la unica que separa algo
+roya_comun,179,0.00533,0.00424,0.3464,0.0000,0.0402,con el mismo fondo en todas las clases se reconstruye mejor que las conocidas

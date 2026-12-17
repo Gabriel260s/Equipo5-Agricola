@@ -15,19 +15,19 @@
   "lr": 0.001,
   "lote": 64,
   "tam_imagen": 128,
-  "minutos_entrenamiento": 1.03,
-  "perdida_val_min": 336.141,
-  "mse_val_conocidas": 0.00534,
-  "mse_test_conocidas": 0.00503,
-  "mse_test_inedita": 0.00482,
-  "umbral_p95_val": 0.01103,
-  "auroc_ood_test": 0.517,
-  "deteccion_inedita_en_umbral": 0.0279,
+  "minutos_entrenamiento": 1.12,
+  "perdida_val_min": 336.759,
+  "mse_val_conocidas": 0.00547,
+  "mse_test_conocidas": 0.00533,
+  "mse_test_inedita": 0.00424,
+  "umbral_p95_val": 0.01034,
+  "auroc_ood_test": 0.3464,
+  "deteccion_inedita_en_umbral": 0.0,
   "falsas_alarmas_conocidas_en_umbral": 0.0402,
   "mse_test_por_clase": {
-    "mancha_gris": 0.00765,
-    "sana": 0.00442,
-    "tizon_norteno": 0.00434
+    "mancha_gris": 0.00639,
+    "sana": 0.00544,
+    "tizon_norteno": 0.00465
   },
-  "epoca_estable": 27
+  "epoca_estable": 25
 }

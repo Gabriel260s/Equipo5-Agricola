@@ -1,47 +1,47 @@
 {
   "auroc": [
-    0.858,
-    0.0135
+    0.8647,
+    0.0073
   ],
   "deteccion": [
-    0.3989,
-    0.0273
+    0.4358,
+    0.0471
   ],
   "falsas_alarmas": [
-    0.0628,
-    0.0087
+    0.0623,
+    0.007
   ],
   "modelo": "UD8 VAE sobre caracteristicas de la CNN propia",
   "semillas": 5,
   "por_semilla": [
     {
       "semilla": 42,
-      "auroc": 0.8392661632183263,
-      "deteccion": 0.39106145251396646,
-      "falsas_alarmas": 0.07537688442211055
+      "auroc": 0.8623284017854637,
+      "deteccion": 0.48044692737430167,
+      "falsas_alarmas": 0.0678391959798995
     },
     {
       "semilla": 43,
-      "auroc": 0.8471266949271498,
-      "deteccion": 0.37988826815642457,
-      "falsas_alarmas": 0.06030150753768844
+      "auroc": 0.8624968417506528,
+      "deteccion": 0.45251396648044695,
+      "falsas_alarmas": 0.06532663316582915
     },
     {
       "semilla": 44,
-      "auroc": 0.8776564386176693,
-      "deteccion": 0.3687150837988827,
-      "falsas_alarmas": 0.05527638190954774
-    },
-    {
-      "semilla": 45,
-      "auroc": 0.8634934448780214,
-      "deteccion": 0.44692737430167595,
+      "auroc": 0.8720698464388983,
+      "deteccion": 0.4860335195530726,
       "falsas_alarmas": 0.07035175879396985
     },
     {
+      "semilla": 45,
+      "auroc": 0.8732910361865192,
+      "deteccion": 0.3854748603351955,
+      "falsas_alarmas": 0.05527638190954774
+    },
+    {
       "semilla": 46,
-      "auroc": 0.8623424384492295,
-      "deteccion": 0.40782122905027934,
+      "auroc": 0.8533168636478482,
+      "deteccion": 0.3743016759776536,
       "falsas_alarmas": 0.052763819095477386
     }
   ]
