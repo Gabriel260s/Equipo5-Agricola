@@ -126,7 +126,12 @@ class RNAPBackendService:
         if seca:
             acciones.append("reforzar el riego")
         texto = " y ".join(acciones) if acciones else "seguir vigilando el cultivo"
-        return FusionResponse(available=True, status="ready", risk_level=nivel, message=f"Riesgo {nivel}: {texto}.",
+        if hay_clima:  # 1 mm de ET0 son 1 litro de agua por metro cuadrado
+            agua = (f" Agua: la ET0 promedio de la semana es {et0:.1f} mm/día, unos {sum(forecast.predictions):.0f} litros "
+                    f"por metro cuadrado en total, " + ("semana seca." if seca else "semana normal, se mantiene el riego habitual."))
+        else:
+            agua = " Agua: genera el pronóstico para ver cuánta agua necesitará el cultivo."
+        return FusionResponse(available=True, status="ready", risk_level=nivel, message=f"Riesgo {nivel}: {texto}.{agua}",
                               details={"enferma": enferma, "et0_promedio": et0, "umbral_et0": ET0_ALTA})
 
     def analyze_complete(
