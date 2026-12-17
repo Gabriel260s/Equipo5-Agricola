@@ -216,7 +216,11 @@ def render_water_forecast(backend: RNAPBackendService) -> None:
         )
         st.dataframe(forecast_table, use_container_width=True, hide_index=True)
 
-        st.info(
-            "Nota: Las recomendaciones automáticas de riego o fusión tardía solo se mostrarán "
-            "cuando el equipo integre y documente una lógica agronómica validada."
-        )
+        st.subheader("Fusión tardía: hoja + clima")
+        hoja = st.session_state.get("leaf_result")
+        clasif = (hoja[1] if hoja[0] == "single" else hoja[1]["transfer_ud7"]) if hoja else None
+        fusion = backend.fuse_results(clasif, st.session_state.get("leaf_ood"), res)
+        mostrar = {"alto": st.error, "medio": st.warning, "bajo": st.success}.get(fusion.risk_level, st.info)
+        mostrar(fusion.message)
+        if clasif is None:
+            st.caption("Para combinarlo con una hoja, analiza una foto en Diagnóstico foliar.")

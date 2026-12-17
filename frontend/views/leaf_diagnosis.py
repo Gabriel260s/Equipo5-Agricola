@@ -143,6 +143,7 @@ def render_leaf_diagnosis(backend: RNAPBackendService) -> None:
                 }
                 res = backend.analyze_leaf(image, model_name=mode_map[model_option])
                 st.session_state["leaf_result"] = ("single", res)
+            st.session_state["leaf_ood"] = backend.detect_anomaly(image)  # para la fusión tardía
 
     if "leaf_result" in st.session_state:
         st.divider()

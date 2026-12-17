@@ -108,7 +108,7 @@ def render_home(backend: RNAPBackendService) -> None:
                         <strong>{status.name} ({status.unit})</strong>
                         {badge}
                     </div>
-                    <p style="margin:0.45rem 0 0 0; font-size:0.9rem; color:#495057;">
+                    <p style="margin:0.45rem 0 0 0; font-size:0.9rem; opacity:0.8;">
                         {status.detail}
                     </p>
                 </div>

@@ -33,15 +33,14 @@ def inject_custom_css() -> None:
             max-width: 1180px;
         }
         .agro-card {
-            background-color: #f8faf8;
-            border: 1px solid #e2e8e2;
+            background-color: rgba(128, 128, 128, 0.08);  /* gris transparente: sigue el tema claro u oscuro */
+            border: 1px solid rgba(128, 128, 128, 0.25);
             border-radius: 12px;
             padding: 1.15rem 1.25rem;
             margin-bottom: 1rem;
         }
         .agro-card h4 {
             margin: 0 0 0.4rem 0;
-            color: #1b4332;
         }
         .agro-badge-ready {
             display: inline-block;
