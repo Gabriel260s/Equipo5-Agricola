@@ -69,7 +69,7 @@ Equipo5-Agricola/
 │   ├── ud8_metricas.json, ud8_historial.csv, ud8_clase_inedita.csv, ud8_ablacion.csv
 │   ├── ud9_pronostico_et0.ipynb # Entrenamiento y comparación RNN / LSTM / GRU (UD9)
 │   ├── ud9_resultados.csv, ud9_comparacion.csv
-│   ├── armar_ablacion.py        # Junta los resultados de UD6 a UD9
+│   ├── armar_ablacion.py        # Junta los resultados de UD6 a UD9 y la fusión
 │   └── ablation_summary.csv     # Tabla de ablación general
 ├── frontend/
 │   ├── app.py                   # Punto de entrada Streamlit (AgroVision)

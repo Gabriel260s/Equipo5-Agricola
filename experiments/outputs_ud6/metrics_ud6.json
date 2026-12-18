@@ -2,6 +2,8 @@
   "checkpoint": "D:\\Proyectos\\Equipo5-Agricola\\models\\checkpoints\\ud6_cnn.pt",
   "best_epoch": 19,
   "best_val_acc": 0.96223,
+  "val_f1_macro": 0.95,
+  "seg_por_epoca": 32,
   "test_loss": 0.109659,
   "test_acc": 0.960139,
   "classes": [
