@@ -2,6 +2,9 @@
 
 Aplicación desarrollada para la asignatura **1905 Sistemas Inteligentes** (UNITEC). Integra modelos de visión por computadora y series temporales en una arquitectura de tres capas para apoyar el monitoreo de cultivos de maíz y el pronóstico de evapotranspiración de referencia (**ET0**).
 
+- [Manual de usuario e informe (PDF)](docs/Manual_AgroVision_Equipo5.pdf)
+- [Video de demostración, 3 minutos](docs/Video_demo_AgroVision_Equipo5.mp4)
+
 ---
 
 ## 1. Arquitectura general
@@ -49,7 +52,9 @@ Equipo5-Agricola/
 │   ├── sequences/               # train.csv, val.csv, test.csv, clima_2026.csv, scaler_train.json
 │   └── vision/                  # train/, val/, test/
 ├── docs/
-│   └── Arquitectura_3capas_Equipo5.png
+│   ├── Arquitectura_3capas_Equipo5.png
+│   ├── Manual_AgroVision_Equipo5.pdf   # Manual de usuario e informe
+│   └── Video_demo_AgroVision_Equipo5.mp4
 ├── experiments/
 │   ├── figures/                 # Gráficas de UD7, UD8 y UD9
 │   ├── outputs_ud6/             # Métricas, historial, curvas, matriz de confusión y Grad-CAM de UD6
